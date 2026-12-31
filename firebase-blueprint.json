@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "SupporterProfile": {
+      "title": "SupporterProfile",
+      "description": "Authenticated Mohun Bagan Super Giant supporter chat handle.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the supporter."
+        },
+        "username": {
+          "type": "string",
+          "description": "Supporter display handle shown in fan chat (2-24 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "username", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A message or AI Pundit reply in the Mariners Fan Chat room.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "description": "Fan room identifier ('mariners_den')."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who posted or triggered this message."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display handle of the supporter or 'Mariners Pundit AI'."
+        },
+        "authorType": {
+          "type": "string",
+          "enum": ["fan", "pundit"],
+          "description": "Distinguishes human supporter messages from Gemini AI Pundit replies."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body (1-1500 chars)."
+        },
+        "chantJoyCount": {
+          "type": "integer",
+          "description": "Reaction counter for 'Joy Mohun Bagan!'."
+        },
+        "chantSabujCount": {
+          "type": "integer",
+          "description": "Reaction counter for 'Sabuj Maroon!'."
+        },
+        "chantMarinersCount": {
+          "type": "integer",
+          "description": "Reaction counter for 'Go Mariners!'."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "roomId",
+        "senderId",
+        "authorName",
+        "authorType",
+        "text",
+        "chantJoyCount",
+        "chantSabujCount",
+        "chantMarinersCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/SupporterProfile" },
+      "description": "Per-user supporter profile storing preferred chat handle."
+    },
+    "/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Shared Mariners Den fan chat messages and Gemini Pundit replies."
+    }
+  }
+}

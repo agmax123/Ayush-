@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">Mariners Hub</string>
+    <string name="club_full_name">Mohun Bagan Super Giant</string>
+    <string name="club_tagline">Joy Mohun Bagan • Est. 1889</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_live">Live Updates</string>
+    <string name="tab_fixtures">Fixtures</string>
+    <string name="tab_standings">Points Table</string>
+    <string name="tab_chat">Fan Chat</string>
+
+    <!-- Auth -->
+    <string name="auth_welcome_title">Enter the Mariners Den</string>
+    <string name="auth_welcome_subtitle">Sign in with Google to unlock live Gemini match briefings, real-time fan chat, and the Mariners Pundit AI.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+
+    <!-- Live Match & Updates -->
+    <string name="refresh_live_info">Refresh Live Info</string>
+    <string name="refreshing_live_info">Searching the web…</string>
+    <string name="live_briefing_title">Live Match &amp; Club Briefing</string>
+    <string name="grounding_badge">Google Search Grounded</string>
+    <string name="sources_header">Verified Web Sources</string>
+
+    <!-- Fixtures & Results -->
+    <string name="fixtures_title">Fixtures &amp; Results</string>
+    <string name="filter_all">All</string>
+    <string name="filter_upcoming">Upcoming</string>
+    <string name="filter_results">Results</string>
+
+    <!-- Points Table -->
+    <string name="standings_title">ISL Standings</string>
+    <string name="standings_subtitle">Indian Super League • Interactive Table</string>
+
+    <!-- Fan Chat & AI Pundit -->
+    <string name="chat_title">Mariners Fan Chat</string>
+    <string name="set_username_hint">Set supporter handle</string>
+    <string name="chat_input_hint">Message fans or tag @pundit…</string>
+    <string name="chant_joy_mb">Joy Mohun Bagan!</string>
+    <string name="chant_sabuj_maroon">Sabuj Maroon!</string>
+    <string name="chant_mariners">Go Mariners!</string>
+    <string name="ask_pundit_chip">Ask @pundit</string>
+</resources>

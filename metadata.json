@@ -1,0 +1,6 @@
+{
+  "name": "Mariners Hub",
+  "description": "Mohun Bagan Super Giant fan hub with live Gemini updates, fixtures, ISL standings, and fan chat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

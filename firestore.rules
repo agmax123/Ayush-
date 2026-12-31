@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.username is string &&
+             data.username.size() >= 2 &&
+             data.username.size() <= 24;
+    }
+
+    function isValidChatMessage(data) {
+      return data.roomId is string &&
+             data.roomId == 'mariners_den' &&
+             data.senderId is string &&
+             data.senderId.size() >= 1 &&
+             data.senderId.size() <= 128 &&
+             data.authorName is string &&
+             data.authorName.size() >= 2 &&
+             data.authorName.size() <= 32 &&
+             data.authorType is string &&
+             (data.authorType == 'fan' || data.authorType == 'pundit') &&
+             data.text is string &&
+             data.text.size() >= 1 &&
+             data.text.size() <= 1500 &&
+             data.chantJoyCount is int &&
+             data.chantJoyCount >= 0 &&
+             data.chantJoyCount <= 100000 &&
+             data.chantSabujCount is int &&
+             data.chantSabujCount >= 0 &&
+             data.chantSabujCount <= 100000 &&
+             data.chantMarinersCount is int &&
+             data.chantMarinersCount >= 0 &&
+             data.chantMarinersCount <= 100000;
+    }
+
+    function isSingleChantReactionUpdate() {
+      return incoming().senderId == existing().senderId &&
+             incoming().roomId == existing().roomId &&
+             incoming().authorName == existing().authorName &&
+             incoming().authorType == existing().authorType &&
+             incoming().text == existing().text &&
+             incoming().createdAt == existing().createdAt &&
+             incoming().updatedAt is timestamp &&
+             incoming().updatedAt <= request.time &&
+             (
+               (incoming().diff(existing()).affectedKeys().hasOnly(['chantJoyCount', 'updatedAt']) &&
+                incoming().chantJoyCount == existing().chantJoyCount + 1) ||
+               (incoming().diff(existing()).affectedKeys().hasOnly(['chantSabujCount', 'updatedAt']) &&
+                incoming().chantSabujCount == existing().chantSabujCount + 1) ||
+               (incoming().diff(existing()).affectedKeys().hasOnly(['chantMarinersCount', 'updatedAt']) &&
+                incoming().chantMarinersCount == existing().chantMarinersCount + 1)
+             );
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'username', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'username', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['username', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /chat_messages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && existing().roomId == 'mariners_den';
+      allow list: if isSignedIn() && existing().roomId == 'mariners_den';
+
+      allow create: if isSignedIn() &&
+                       isValidId(messageId) &&
+                       incoming().keys().hasAll([
+                         'roomId', 'senderId', 'authorName', 'authorType', 'text',
+                         'chantJoyCount', 'chantSabujCount', 'chantMarinersCount',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'roomId', 'senderId', 'authorName', 'authorType', 'text',
+                         'chantJoyCount', 'chantSabujCount', 'chantMarinersCount',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().senderId == request.auth.uid &&
+                       incoming().chantJoyCount == 0 &&
+                       incoming().chantSabujCount == 0 &&
+                       incoming().chantMarinersCount == 0 &&
+                       isValidChatMessage(incoming()) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time;
+
+      allow update: if isSignedIn() &&
+                       isValidId(messageId) &&
+                       isValidChatMessage(incoming()) &&
+                       isSingleChantReactionUpdate();
+
+      allow delete: if isSignedIn() && isValidId(messageId) && existing().senderId == request.auth.uid;
+    }
+  }
+}
